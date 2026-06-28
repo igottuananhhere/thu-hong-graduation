@@ -48,7 +48,7 @@ const greatVibes = Great_Vibes({
 });
 
 export const metadata: Metadata = {
-  title: "Graduation Ceremony 2026 — Banking Academy",
+  title: "thuhongdayroi",
   description:
     "You are cordially invited to celebrate the graduation ceremony of our beloved graduate from Banking Academy, Class of 2026.",
   icons: {
