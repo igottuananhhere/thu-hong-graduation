@@ -1,7 +1,9 @@
 'use client'
 
-import { motion, useInView } from 'framer-motion'
-import { useRef } from 'react'
+import { motion } from 'framer-motion'
+
+// Lặp lại animation mỗi lần section vào viewport
+const viewport = { once: false, margin: '-80px' } as const
 
 const milestones = [
   {
@@ -55,9 +57,6 @@ const milestones = [
 ]
 
 export default function TimelineSection() {
-  const ref = useRef<HTMLDivElement>(null)
-  const isInView = useInView(ref, { once: true, margin: '-80px' })
-
   return (
     <section
       id="journey"
@@ -72,11 +71,11 @@ export default function TimelineSection() {
         }}
       />
 
-      <div ref={ref} className="relative z-10 max-w-4xl mx-auto">
+      <div className="relative z-10 max-w-4xl mx-auto">
         {/* Section header */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          whileInView={{ opacity: 1, y: 0 }} viewport={viewport}
           transition={{ duration: 0.8 }}
           className="text-center mb-16"
         >
@@ -110,7 +109,7 @@ export default function TimelineSection() {
                 <motion.div
                   key={i}
                   initial={{ opacity: 0, x: isLeft ? -30 : 30 }}
-                  animate={isInView ? { opacity: 1, x: 0 } : {}}
+                  whileInView={{ opacity: 1, x: 0 }} viewport={viewport}
                   transition={{ duration: 0.7, delay: 0.2 + i * 0.15 }}
                   className={`relative flex items-start gap-6 md:gap-0 pb-12 ${
                     isLeft ? 'md:flex-row' : 'md:flex-row-reverse'

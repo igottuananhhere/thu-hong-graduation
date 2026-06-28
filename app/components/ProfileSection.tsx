@@ -1,7 +1,9 @@
 'use client'
 
-import { motion, useInView } from 'framer-motion'
-import { useRef } from 'react'
+import { motion } from 'framer-motion'
+
+// Lặp lại animation mỗi lần section vào viewport
+const viewport = { once: false, margin: '-80px' } as const
 
 const profileData = [
   { label: 'Full Name', value: 'Đặng Thu Hồng', icon: '✦' },
@@ -15,9 +17,6 @@ const profileData = [
 ]
 
 export default function ProfileSection() {
-  const ref = useRef<HTMLDivElement>(null)
-  const isInView = useInView(ref, { once: true, margin: '-80px' })
-
   return (
     <section
       id="profile"
@@ -41,11 +40,11 @@ export default function ProfileSection() {
         }}
       />
 
-      <div ref={ref} className="relative z-10 max-w-5xl mx-auto">
+      <div className="relative z-10 max-w-5xl mx-auto">
         {/* Section header */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          whileInView={{ opacity: 1, y: 0 }} viewport={viewport}
           transition={{ duration: 0.8 }}
           className="text-center mb-16"
         >
@@ -63,7 +62,7 @@ export default function ProfileSection() {
           {/* Portrait card */}
           <motion.div
             initial={{ opacity: 0, x: -40 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
+            whileInView={{ opacity: 1, x: 0 }} viewport={viewport}
             transition={{ duration: 0.9, delay: 0.2 }}
             className="flex-shrink-0"
           >
@@ -98,7 +97,7 @@ export default function ProfileSection() {
               <motion.div
                 key={item.label}
                 initial={{ opacity: 0, y: 20 }}
-                animate={isInView ? { opacity: 1, y: 0 } : {}}
+                whileInView={{ opacity: 1, y: 0 }} viewport={viewport}
                 transition={{ duration: 0.6, delay: 0.3 + i * 0.08 }}
                 className="premium-card group relative overflow-hidden rounded-sm"
                 style={{
@@ -134,7 +133,7 @@ export default function ProfileSection() {
         {/* Quote */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          whileInView={{ opacity: 1, y: 0 }} viewport={viewport}
           transition={{ duration: 0.8, delay: 1 }}
           className="text-center mt-16"
         >

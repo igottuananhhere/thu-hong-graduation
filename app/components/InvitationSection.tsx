@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion'
 
-const viewport = { once: true, amount: 0.3 } as const
+const viewport = { once: false, amount: 0.3 } as const
 const ease = 'easeOut' as const
 
 // Hướng fade theo yêu cầu

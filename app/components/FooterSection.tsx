@@ -1,12 +1,11 @@
 'use client'
 
-import { motion, useInView } from 'framer-motion'
-import { useRef } from 'react'
+import { motion } from 'framer-motion'
+
+// Lặp lại animation mỗi lần section vào viewport
+const viewport = { once: false, margin: '-60px' } as const
 
 export default function FooterSection() {
-  const ref = useRef<HTMLDivElement>(null)
-  const isInView = useInView(ref, { once: true, margin: '-60px' })
-
   return (
     <footer
       id="footer"
@@ -16,12 +15,12 @@ export default function FooterSection() {
       {/* Top gold border */}
       <div className="h-0.5" style={{ background: 'linear-gradient(90deg, transparent, #C9A84C, #E8C97D, #C9A84C, transparent)' }} />
 
-      <div ref={ref} className="relative z-10 py-16 px-4">
+      <div className="relative z-10 py-16 px-4">
         <div className="max-w-4xl mx-auto">
           {/* Logo + name */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            whileInView={{ opacity: 1, y: 0 }} viewport={viewport}
             transition={{ duration: 0.8 }}
             className="flex flex-col items-center gap-6 mb-12"
           >
@@ -53,7 +52,7 @@ export default function FooterSection() {
           {/* Divider */}
           <motion.div
             initial={{ scaleX: 0 }}
-            animate={isInView ? { scaleX: 1 } : {}}
+            whileInView={{ scaleX: 1 }} viewport={viewport}
             transition={{ duration: 0.8, delay: 0.3 }}
             className="mb-12 h-px"
             style={{ background: 'linear-gradient(90deg, transparent, rgba(201,168,76,0.4), transparent)' }}
@@ -62,7 +61,7 @@ export default function FooterSection() {
           {/* Navigation links */}
           <motion.nav
             initial={{ opacity: 0, y: 10 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            whileInView={{ opacity: 1, y: 0 }} viewport={viewport}
             transition={{ duration: 0.7, delay: 0.4 }}
             className="flex flex-wrap justify-center gap-6 md:gap-10 mb-12"
           >
@@ -87,7 +86,7 @@ export default function FooterSection() {
           {/* Bottom note */}
           <motion.div
             initial={{ opacity: 0 }}
-            animate={isInView ? { opacity: 1 } : {}}
+            whileInView={{ opacity: 1 }} viewport={viewport}
             transition={{ duration: 0.8, delay: 0.6 }}
             className="text-center"
           >

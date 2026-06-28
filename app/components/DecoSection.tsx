@@ -1,8 +1,11 @@
 'use client'
 
-import { motion, useInView } from 'framer-motion'
-import { useEffect, useRef, useState } from 'react'
+import { motion } from 'framer-motion'
+import { useEffect, useState } from 'react'
 import SashDecoration from './SashDecoration'
+
+// Lặp lại animation mỗi lần section vào viewport
+const viewport = { once: false, margin: '-80px' } as const
 
 interface ConfettiPiece {
   id: number
@@ -74,9 +77,6 @@ function ConfettiEffect() {
 }
 
 export default function DecoSection() {
-  const ref = useRef<HTMLDivElement>(null)
-  const isInView = useInView(ref, { once: true, margin: '-80px' })
-
   return (
     <section
       id="celebration"
@@ -141,11 +141,11 @@ export default function DecoSection() {
         ))}
       </div>
 
-      <div ref={ref} className="relative z-10 max-w-4xl mx-auto text-center">
+      <div className="relative z-10 max-w-4xl mx-auto text-center">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          whileInView={{ opacity: 1, y: 0 }} viewport={viewport}
           transition={{ duration: 0.9 }}
         >
           <p className="text-xs tracking-[0.35em] uppercase mb-6 font-medium" style={{ color: '#C9A84C' }}>
@@ -155,7 +155,7 @@ export default function DecoSection() {
           {/* Large graduation cap */}
           <motion.div
             initial={{ scale: 0, rotate: -20 }}
-            animate={isInView ? { scale: 1, rotate: 0 } : {}}
+            whileInView={{ scale: 1, rotate: 0 }} viewport={viewport}
             transition={{ duration: 0.8, delay: 0.3, type: 'spring', stiffness: 100 }}
             className="text-8xl md:text-9xl mb-8 select-none"
           >
@@ -164,7 +164,7 @@ export default function DecoSection() {
 
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            whileInView={{ opacity: 1, y: 0 }} viewport={viewport}
             transition={{ duration: 0.8, delay: 0.5 }}
             className="font-serif text-5xl md:text-6xl lg:text-7xl font-light text-white mb-4"
           >
@@ -175,7 +175,7 @@ export default function DecoSection() {
 
           <motion.div
             initial={{ scaleX: 0 }}
-            animate={isInView ? { scaleX: 1 } : {}}
+            whileInView={{ scaleX: 1 }} viewport={viewport}
             transition={{ duration: 0.8, delay: 0.8 }}
             className="mx-auto my-6 w-40 h-px"
             style={{ background: 'linear-gradient(90deg, transparent, #C9A84C, #E8C97D, #C9A84C, transparent)' }}
@@ -183,7 +183,7 @@ export default function DecoSection() {
 
           <motion.p
             initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            whileInView={{ opacity: 1, y: 0 }} viewport={viewport}
             transition={{ duration: 0.8, delay: 1 }}
             className="font-serif text-xl md:text-2xl font-light text-white/70 max-w-2xl mx-auto leading-relaxed mb-10"
           >
@@ -195,7 +195,7 @@ export default function DecoSection() {
           {/* Stats row */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            whileInView={{ opacity: 1, y: 0 }} viewport={viewport}
             transition={{ duration: 0.8, delay: 1.2 }}
             className="flex flex-wrap justify-center gap-12 md:gap-20 mt-12"
           >
@@ -218,7 +218,7 @@ export default function DecoSection() {
           {/* Gold line ornament */}
           <motion.div
             initial={{ opacity: 0 }}
-            animate={isInView ? { opacity: 1 } : {}}
+            whileInView={{ opacity: 1 }} viewport={viewport}
             transition={{ duration: 1, delay: 1.5 }}
             className="mt-16 flex items-center justify-center gap-4"
           >

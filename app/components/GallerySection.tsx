@@ -1,7 +1,10 @@
 'use client'
 
-import { motion, useInView } from 'framer-motion'
-import { useRef, useState } from 'react'
+import { motion } from 'framer-motion'
+import { useState } from 'react'
+
+// Lặp lại animation mỗi lần section vào viewport
+const viewport = { once: false, margin: '-60px' } as const
 
 const galleryItems = [
   { label: 'Graduation Portrait', emoji: '👩‍🎓', gradient: 'linear-gradient(135deg, #1D2E8C 0%, #2A3FA0 100%)', span: 'tall' },
@@ -17,7 +20,7 @@ const galleryItems = [
 
 type GalleryItem = typeof galleryItems[0]
 
-function GalleryCard({ item, index, isInView }: { item: GalleryItem; index: number; isInView: boolean }) {
+function GalleryCard({ item, index }: { item: GalleryItem; index: number }) {
   const [hovered, setHovered] = useState(false)
 
   const spanClass =
@@ -30,7 +33,7 @@ function GalleryCard({ item, index, isInView }: { item: GalleryItem; index: numb
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.9 }}
-      animate={isInView ? { opacity: 1, scale: 1 } : {}}
+      whileInView={{ opacity: 1, scale: 1 }} viewport={viewport}
       transition={{ duration: 0.5, delay: index * 0.07 }}
       className={`relative overflow-hidden rounded-sm cursor-pointer ${spanClass}`}
       style={{ minHeight: item.span === 'tall' ? '320px' : '160px' }}
@@ -73,9 +76,6 @@ function GalleryCard({ item, index, isInView }: { item: GalleryItem; index: numb
 }
 
 export default function GallerySection() {
-  const ref = useRef<HTMLDivElement>(null)
-  const isInView = useInView(ref, { once: true, margin: '-60px' })
-
   return (
     <section
       id="gallery"
@@ -90,11 +90,11 @@ export default function GallerySection() {
         }}
       />
 
-      <div ref={ref} className="relative z-10 max-w-6xl mx-auto">
+      <div className="relative z-10 max-w-6xl mx-auto">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          whileInView={{ opacity: 1, y: 0 }} viewport={viewport}
           transition={{ duration: 0.8 }}
           className="text-center mb-16"
         >
@@ -113,14 +113,14 @@ export default function GallerySection() {
         {/* Masonry grid */}
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4 auto-rows-[160px]">
           {galleryItems.map((item, i) => (
-            <GalleryCard key={i} item={item} index={i} isInView={isInView} />
+            <GalleryCard key={i} item={item} index={i} />
           ))}
         </div>
 
         {/* Caption */}
         <motion.p
           initial={{ opacity: 0 }}
-          animate={isInView ? { opacity: 1 } : {}}
+          whileInView={{ opacity: 1 }} viewport={viewport}
           transition={{ duration: 0.8, delay: 0.8 }}
           className="text-center mt-10 text-sm text-white/30 tracking-wider italic font-serif"
         >

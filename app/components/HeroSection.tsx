@@ -130,7 +130,7 @@ function ParticleField() {
 export default function HeroSection() {
   const heroRef = useRef<HTMLElement>(null)
   const sashTriggerRef = useRef<HTMLDivElement>(null)
-  const isInView = useInView(sashTriggerRef, { once: true })
+  const isInView = useInView(sashTriggerRef, { once: false })
 
   const [dims, setDims] = useState({ w: 0, h: 0 })
   const [mobile, setMobile] = useState(false)

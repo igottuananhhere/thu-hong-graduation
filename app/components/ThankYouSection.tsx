@@ -1,7 +1,9 @@
 'use client'
 
-import { motion, useInView } from 'framer-motion'
-import { useRef } from 'react'
+import { motion } from 'framer-motion'
+
+// Lặp lại animation mỗi lần section vào viewport (kể cả khi scroll lên lại)
+const viewport = { once: false, margin: '-80px' } as const
 
 const gratitudeCards = [
   {
@@ -25,9 +27,6 @@ const gratitudeCards = [
 ]
 
 export default function ThankYouSection() {
-  const ref = useRef<HTMLDivElement>(null)
-  const isInView = useInView(ref, { once: true, margin: '-80px' })
-
   return (
     <section
       id="thankyou"
@@ -43,11 +42,11 @@ export default function ThankYouSection() {
         }}
       />
 
-      <div ref={ref} className="relative z-10 max-w-5xl mx-auto">
+      <div className="relative z-10 max-w-5xl mx-auto">
         {/* Main thank-you message */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          whileInView={{ opacity: 1, y: 0 }} viewport={viewport}
           transition={{ duration: 0.9 }}
           className="text-center mb-20"
         >
@@ -91,7 +90,7 @@ export default function ThankYouSection() {
           {/* Signature */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            whileInView={{ opacity: 1, y: 0 }} viewport={viewport}
             transition={{ duration: 0.8, delay: 0.5 }}
             className="mt-12 flex flex-col items-center gap-2"
           >
@@ -111,7 +110,7 @@ export default function ThankYouSection() {
             <motion.div
               key={card.title}
               initial={{ opacity: 0, y: 30 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
+              whileInView={{ opacity: 1, y: 0 }} viewport={viewport}
               transition={{ duration: 0.7, delay: 0.6 + i * 0.15 }}
               className="premium-card group relative overflow-hidden rounded-sm bg-white"
               style={{
