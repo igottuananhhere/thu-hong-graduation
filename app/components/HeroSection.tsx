@@ -2,11 +2,10 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { motion, useInView } from 'framer-motion'
-import SashDecoration from './SashDecoration'
 
-// Tỉ lệ viewBox của SashDecoration (1000 x 2200)
-const SASH_W = 1000
-const SASH_H = 2200
+// Tỉ lệ phần ruy băng trong ảnh đã cắt sát viền (rộng/cao)
+const SASH_W = 154
+const SASH_H = 557
 
 const fadeUp = {
   hidden: { opacity: 0, y: 28 },
@@ -149,8 +148,8 @@ export default function HeroSection() {
       const maxW = isMobile
         ? Math.round(viewW * 0.72)
         : Math.min(Math.round(viewW * 0.45), 700)
-      // On mobile cap the sash height so it never pushes past the viewport.
-      const maxH = isMobile ? heroH * 0.85 : heroH
+      // Giới hạn chiều cao để TOÀN BỘ ruy băng (cả đuôi) vừa trong hero.
+      const maxH = isMobile ? heroH * 0.85 : heroH * 0.97
       const scaleByW = maxW / SASH_W
       const scaleByH = maxH / SASH_H
       const s = Math.min(scaleByW, scaleByH)
@@ -317,19 +316,38 @@ export default function HeroSection() {
           }}
           style={{
             position: 'absolute',
-            // Desktop: bên phải hero. Mobile: watermark canh giữa sau chữ.
+            // Desktop: bên phải, đầu sát mép trên, đuôi vừa trong hero.
+            // Mobile: watermark canh giữa sau chữ.
             ...(mobile
-              ? { left: '50%', marginLeft: -dims.w / 2, zIndex: 2 }
-              : { right: 0 }),
-            top: 0,
+              ? { left: '50%', marginLeft: -dims.w / 2, zIndex: 2, top: 0 }
+              : { right: '3cm', top: 0 }),
             width: dims.w,
             height: dims.h,
             pointerEvents: 'none',
             transformOrigin: 'top center',
           }}
         >
-          {/* Ruy băng SVG (xuất từ Sash) — có sẵn hiệu ứng đung đưa nhẹ silkSway */}
-          <SashDecoration width={dims.w} height={dims.h} style={{ opacity: mobile ? 0.22 : 1 }} />
+          {/* Ruy băng ảnh gốc (đã cắt) — đung đưa nhẹ, pivot ở đầu trên nên đuôi
+              dưới bay nhiều hơn; dùng transform nên ảnh luôn nét, không vỡ. */}
+          <motion.img
+            src="/ruybang-trim.png"
+            alt="Ruy băng tốt nghiệp Đặng Thu Hồng"
+            animate={{
+              rotate: [-1.6, 1.6, -1.6],
+              skewX: [1.4, -1.4, 1.4],
+              skewY: [-0.5, 0.5, -0.5],
+            }}
+            transition={{ duration: 5, ease: 'easeInOut', repeat: Infinity }}
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'contain',
+              display: 'block',
+              // Pivot ở mép trên: đầu cố định, đuôi dưới đung đưa nhiều hơn.
+              transformOrigin: 'top center',
+              opacity: mobile ? 0.22 : 1,
+            }}
+          />
         </motion.div>
       )}
     </section>
