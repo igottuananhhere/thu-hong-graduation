@@ -9,6 +9,7 @@ export default function FooterSection() {
 
   return (
     <footer
+      id="footer"
       className="relative overflow-hidden"
       style={{ background: '#0a1040' }}
     >

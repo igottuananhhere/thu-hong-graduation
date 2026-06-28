@@ -94,6 +94,12 @@ body {
   100% { background-position: 200% center; }
 }
 
+/* Ngôi sao lấp lánh: mờ dần rồi sáng lại */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.65); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
 @keyframes pulse-gold {
   0%, 100% { box-shadow: 0 0 0 0 rgba(201, 168, 76, 0.4); }
   50% { box-shadow: 0 0 0 15px rgba(201, 168, 76, 0); }
@@ -120,6 +126,46 @@ body {
   -webkit-text-fill-color: transparent;
   background-clip: text;
   animation: shimmer 3s linear infinite;
+}
+
+/* Ánh kim lướt trên chữ vàng đồng (nền sáng) */
+@keyframes goldSheen {
+  0% { background-position: 200% center; }
+  100% { background-position: -200% center; }
+}
+.gold-shine {
+  background: linear-gradient(
+    100deg,
+    #8a6a26 0%,
+    #a9802f 28%,
+    #f6e6b4 50%,
+    #a9802f 72%,
+    #8a6a26 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: goldSheen 3.5s linear infinite;
+}
+
+/* Ánh kim lướt trên chữ vàng — bản sáng cho nền tối (navy) */
+.gold-shine-dark {
+  background: linear-gradient(
+    100deg,
+    #C9A84C 0%,
+    #E8C97D 28%,
+    #ffffff 50%,
+    #E8C97D 72%,
+    #C9A84C 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: goldSheen 4s linear infinite;
 }
 
 /* Glass card effect */

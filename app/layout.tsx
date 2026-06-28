@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter, Cinzel, Great_Vibes, Lora, Playfair_Display } from "next/font/google";
 import "./globals.css";
+import LoadingScreen from "./components/LoadingScreen";
+import PageConfetti from "./components/PageConfetti";
 
 const playfair = Playfair_Display({
   variable: "--font-playfair",
@@ -49,6 +51,11 @@ export const metadata: Metadata = {
   title: "Graduation Ceremony 2026 — Banking Academy",
   description:
     "You are cordially invited to celebrate the graduation ceremony of our beloved graduate from Banking Academy, Class of 2026.",
+  icons: {
+    icon: "/favi2.png",
+    shortcut: "/favi2.png",
+    apple: "/favi2.png",
+  },
 };
 
 export default function RootLayout({
@@ -62,7 +69,11 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${cormorant.variable} ${inter.variable} ${cinzel.variable} ${greatVibes.variable} ${lora.variable} ${playfair.variable}`}
     >
-      <body className="min-h-screen bg-white antialiased">{children}</body>
+      <body className="min-h-screen bg-white antialiased">
+        <LoadingScreen />
+        <PageConfetti />
+        {children}
+      </body>
     </html>
   );
 }

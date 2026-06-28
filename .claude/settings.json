@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -e \"try{require.resolve\\('sharp'\\);console.log\\('sharp: yes'\\)}catch\\(e\\){console.log\\('sharp: no'\\)}\")",
+      "Bash(command -v magick)",
+      "Bash(command -v convert)",
+      "Bash(python -c \"import PIL; print\\('PIL: yes'\\)\")"
+    ]
+  }
+}

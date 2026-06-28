@@ -15,24 +15,142 @@ const fadeUp = {
   }),
 }
 
+const PARTICLE_COUNT = 35
+
+type Particle = {
+  x: number
+  y: number
+  r: number
+  speed: number
+  drift: number
+  phase: number
+  twinkle: number
+}
+
+function ParticleField() {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    let width = 0
+    let height = 0
+    let dpr = 1
+    let particles: Particle[] = []
+    let raf = 0
+
+    const rand = (min: number, max: number) => min + Math.random() * (max - min)
+
+    const makeParticle = (atBottom = false): Particle => ({
+      x: Math.random() * width,
+      y: atBottom ? height + rand(0, height * 0.3) : Math.random() * height,
+      r: rand(0.8, 2.6),
+      speed: rand(8, 22),       // px per second, upward
+      drift: rand(-6, 6),       // px per second, horizontal sway amplitude basis
+      phase: Math.random() * Math.PI * 2,
+      twinkle: rand(0.5, 1.5),
+    })
+
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2)
+      width = canvas.offsetWidth
+      height = canvas.offsetHeight
+      canvas.width = Math.round(width * dpr)
+      canvas.height = Math.round(height * dpr)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      particles = Array.from({ length: PARTICLE_COUNT }, () => makeParticle())
+    }
+
+    resize()
+    window.addEventListener('resize', resize)
+
+    let last = performance.now()
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.05)
+      last = now
+      ctx.clearRect(0, 0, width, height)
+
+      for (const p of particles) {
+        p.y -= p.speed * dt
+        p.phase += dt * p.twinkle
+        const x = p.x + Math.sin(p.phase) * p.drift
+
+        // Fade: brightest in the lower-middle, dimming toward the top
+        const lifeTop = Math.min(1, p.y / (height * 0.35))      // fade near top
+        const lifeBottom = Math.min(1, (height - p.y) / (height * 0.15)) // ease in at entry
+        const twinkleAlpha = 0.55 + 0.45 * Math.sin(p.phase * 1.7)
+        const alpha = Math.max(0, lifeTop) * Math.max(0, lifeBottom) * twinkleAlpha
+
+        if (p.y < -10) {
+          Object.assign(p, makeParticle(true))
+          continue
+        }
+
+        const grad = ctx.createRadialGradient(x, p.y, 0, x, p.y, p.r * 3)
+        grad.addColorStop(0, `rgba(233, 201, 125, ${alpha})`)
+        grad.addColorStop(0.4, `rgba(201, 168, 76, ${alpha * 0.6})`)
+        grad.addColorStop(1, 'rgba(201, 168, 76, 0)')
+
+        ctx.beginPath()
+        ctx.fillStyle = grad
+        ctx.arc(x, p.y, p.r * 3, 0, Math.PI * 2)
+        ctx.fill()
+
+        ctx.beginPath()
+        ctx.fillStyle = `rgba(255, 245, 220, ${alpha})`
+        ctx.arc(x, p.y, p.r * 0.6, 0, Math.PI * 2)
+        ctx.fill()
+      }
+
+      raf = requestAnimationFrame(tick)
+    }
+
+    raf = requestAnimationFrame(tick)
+
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('resize', resize)
+    }
+  }, [])
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="pointer-events-none absolute inset-0 h-full w-full"
+      style={{ zIndex: 5 }}
+    />
+  )
+}
+
 export default function HeroSection() {
   const heroRef = useRef<HTMLElement>(null)
   const sashTriggerRef = useRef<HTMLDivElement>(null)
   const isInView = useInView(sashTriggerRef, { once: true })
 
   const [dims, setDims] = useState({ w: 0, h: 0 })
+  const [mobile, setMobile] = useState(false)
 
   useEffect(() => {
     const measure = () => {
       if (!heroRef.current) return
       const heroH = heroRef.current.offsetHeight
       const viewW = window.innerWidth
-      // Fit the sash to the hero height, capped by a max on-screen width
-      const maxW = viewW < 768
-        ? Math.round(viewW * 0.50)
+      const isMobile = viewW < 768
+      setMobile(isMobile)
+      // Fit the sash to the hero height, capped by a max on-screen width.
+      // On mobile the sash sits centered behind the text as a faint watermark,
+      // so it can be a touch wider; on desktop it stays a side accent.
+      const maxW = isMobile
+        ? Math.round(viewW * 0.72)
         : Math.min(Math.round(viewW * 0.45), 700)
+      // On mobile cap the sash height so it never pushes past the viewport.
+      const maxH = isMobile ? heroH * 0.85 : heroH
       const scaleByW = maxW / SASH_W
-      const scaleByH = heroH / SASH_H
+      const scaleByH = maxH / SASH_H
       const s = Math.min(scaleByW, scaleByH)
       setDims({ w: Math.round(SASH_W * s), h: Math.round(SASH_H * s) })
     }
@@ -62,17 +180,40 @@ export default function HeroSection() {
         }}
       />
 
-      {/* Text block — left side, ~3cm from edge */}
+      {/* Floating golden particles */}
+      <ParticleField />
+
+      {/* Text block — left side on desktop, centered on mobile */}
       <div className="absolute inset-0 flex items-center" style={{ zIndex: 10 }}>
-        <div className="flex flex-col gap-0" style={{ paddingLeft: 'calc(113px + 2cm)', textAlign: 'left' }}>
+        <div
+          className="flex flex-col gap-0"
+          style={{
+            paddingLeft: mobile ? '1.5rem' : 'calc(113px + 2cm)',
+            paddingRight: mobile ? '1.5rem' : 0,
+            width: mobile ? '100%' : 'auto',
+            alignItems: mobile ? 'center' : 'flex-start',
+            textAlign: mobile ? 'center' : 'left',
+          }}
+        >
+
+          <motion.img
+            src="/Logo.png"
+            alt="Học viện Ngân hàng"
+            variants={fadeUp} initial="hidden" animate="visible" custom={0}
+            style={{
+              width: 'clamp(72px, 8vw, 120px)',
+              height: 'auto',
+              marginBottom: '1.6rem',
+            }}
+          />
 
           <motion.p
             variants={fadeUp} initial="hidden" animate="visible" custom={0}
             style={{
               fontFamily: 'var(--font-cormorant)',
               color: '#E8C97D',
-              fontSize: 'clamp(1.234rem, 2.139vw, 1.570rem)',
-              letterSpacing: '0.28em',
+              fontSize: 'clamp(0.95rem, 2.139vw, 1.570rem)',
+              letterSpacing: '0.22em',
               textTransform: 'uppercase',
               marginBottom: '1.4rem',
             }}
@@ -104,16 +245,14 @@ export default function HeroSection() {
           </motion.p>
 
           <motion.h1
+            className="gold-shine-dark"
             variants={fadeUp} initial="hidden" animate="visible" custom={3}
             style={{
               fontFamily: 'var(--font-great-vibes)',
-              fontSize: 'clamp(4rem, 10vw, 8.1rem)',
-              lineHeight: 1.1,
+              fontSize: 'clamp(2.7rem, 11vw, 8.1rem)',
+              lineHeight: 1.35,
+              paddingBottom: '0.18em',
               marginBottom: '1.4rem',
-              background: 'linear-gradient(135deg, #ffffff 0%, #E8C97D 55%, #C9A84C 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text',
             }}
           >
             Đặng Thu Hồng
@@ -176,7 +315,10 @@ export default function HeroSection() {
           }}
           style={{
             position: 'absolute',
-            right: 75,
+            // Desktop: side accent on the right. Mobile: centered watermark behind text.
+            ...(mobile
+              ? { left: '50%', marginLeft: -dims.w / 2, zIndex: 2 }
+              : { right: 75 }),
             top: 0,
             width: dims.w,
             height: dims.h,
@@ -184,7 +326,6 @@ export default function HeroSection() {
             transformOrigin: 'top center',
           }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <motion.img
             src="/Ruy_b%C4%83ng-removebg-preview.png"
             alt="Ruy băng tốt nghiệp"
@@ -203,6 +344,8 @@ export default function HeroSection() {
               objectFit: 'contain',
               display: 'block',
               transformOrigin: 'top center',
+              // Fade behind the text on mobile so it reads as a backdrop, not a blocker.
+              opacity: mobile ? 0.22 : 1,
             }}
           />
         </motion.div>
