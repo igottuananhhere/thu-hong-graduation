@@ -4,7 +4,11 @@
       "Bash(pnpm run *)",
       "Bash(curl -s http://localhost:3000)",
       "PowerShell(taskkill /PID 34744 /F 2>&1)",
-      "PowerShell(taskkill /PID 29196 /F)"
+      "PowerShell(taskkill /PID 29196 /F)",
+      "Bash(rm -f public/ruybang-trim.png)",
+      "Bash(grep -rl \"ruybang-trim\" app)",
+      "Bash(rm -f app/components/RibbonFlag.tsx)",
+      "Bash(pnpm remove *)"
     ]
   }
 }

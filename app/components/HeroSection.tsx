@@ -2,9 +2,11 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { motion, useInView } from 'framer-motion'
+import SashDecoration from './SashDecoration'
 
-const SASH_W = 420
-const SASH_H = 594
+// Tỉ lệ viewBox của SashDecoration (1000 x 2200)
+const SASH_W = 1000
+const SASH_H = 2200
 
 const fadeUp = {
   hidden: { opacity: 0, y: 28 },
@@ -315,10 +317,10 @@ export default function HeroSection() {
           }}
           style={{
             position: 'absolute',
-            // Desktop: side accent on the right. Mobile: centered watermark behind text.
+            // Desktop: bên phải hero. Mobile: watermark canh giữa sau chữ.
             ...(mobile
               ? { left: '50%', marginLeft: -dims.w / 2, zIndex: 2 }
-              : { right: 75 }),
+              : { right: 0 }),
             top: 0,
             width: dims.w,
             height: dims.h,
@@ -326,28 +328,8 @@ export default function HeroSection() {
             transformOrigin: 'top center',
           }}
         >
-          <motion.img
-            src="/Ruy_b%C4%83ng-removebg-preview.png"
-            alt="Ruy băng tốt nghiệp"
-            animate={{
-              rotate: [-2, 2, -2],
-              skewX: [1, -1, 1],
-            }}
-            transition={{
-              duration: 3,
-              ease: 'easeInOut',
-              repeat: Infinity,
-            }}
-            style={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'contain',
-              display: 'block',
-              transformOrigin: 'top center',
-              // Fade behind the text on mobile so it reads as a backdrop, not a blocker.
-              opacity: mobile ? 0.22 : 1,
-            }}
-          />
+          {/* Ruy băng SVG (xuất từ Sash) — có sẵn hiệu ứng đung đưa nhẹ silkSway */}
+          <SashDecoration width={dims.w} height={dims.h} style={{ opacity: mobile ? 0.22 : 1 }} />
         </motion.div>
       )}
     </section>
